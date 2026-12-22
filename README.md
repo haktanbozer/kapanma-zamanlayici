@@ -99,6 +99,8 @@ Linux programı, derlendiği sistemden daha eski dağıtımlarda çalışmayabil
 | `tests/` | Sayaç testleri ve XP uyumluluk denetimi |
 | `packaging/` | Simge, paketleme ve derleme ayarları |
 
-## Üçüncü taraf
+## Lisans
 
-Arayüz, [FLTK](https://www.fltk.org) 1.3.8 üzerine kuruludur (LGPL 2, statik bağlama istisnasıyla). Kaynağı ve lisansı `third_party/fltk-1.3.8.tar.gz` içindedir.
+Bu projenin kodu [MIT lisansı](LICENSE) ile dağıtılır.
+
+Arayüz, [FLTK](https://www.fltk.org) 1.3.8 üzerine kuruludur. FLTK kendi lisansına tabidir (LGPL 2, statik bağlama istisnasıyla); kaynağı ve lisansı `third_party/fltk-1.3.8.tar.gz` içindedir.
