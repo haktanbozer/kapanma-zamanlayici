@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Shutdown Timer
+Name[tr]=Kapanma Zamanlayıcı
+Comment=Shut the computer down after a set time
+Comment[tr]=Bilgisayarı belirlenen süre sonunda kapatır
+Exec=kapanma-zamanlayici
+Icon=kapanma-zamanlayici
+Categories=Utility;
+Terminal=false

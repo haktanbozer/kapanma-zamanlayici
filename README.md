@@ -1,1 +1,104 @@
-# kapanma-zamanlayici
+# Kapanma Zamanlayıcı
+
+Bilgisayarı seçtiğiniz süre sonunda ya da belirli bir saatte kapatan, açık kaldığı sürece de uyumasını önleyen küçük bir program. Windows XP'den 11'e ve Linux'ta çalışır.
+
+![Kurulum ekranı, geri sayım ve son uyarı](docs/ekran.png)
+
+## Özellikler
+
+- **Süre sonra** (ör. 1 saat) veya **belirli saatte** (ör. 23:00) kapatma
+- Son 60 saniyede öne gelen uyarı: iptal et ya da 10 dakika ertele
+- **Uyanık tut:** program açıkken bilgisayar kendiliğinden uykuya geçmez
+- Açık ve koyu tema
+- İnternete bağlanmaz, yönetici yetkisi istemez, arka plan servisi kurmaz
+
+## İndirme
+
+| Sistem | Dosya |
+|---|---|
+| Windows XP SP3, Vista, 7, 8, 8.1, 10, 11 | [KapanmaZamanlayici.exe](dist/KapanmaZamanlayici.exe) |
+| Debian, Ubuntu, Mint, Pardus (64 bit) | [kapanma-zamanlayici_1.0.0_amd64.deb](dist/kapanma-zamanlayici_1.0.0_amd64.deb) |
+| Diğer Linux dağıtımları (64 bit, glibc 2.17+) | [kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz](dist/kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz) |
+| macOS 10.13+ | Deneysel, aşağıya bakın |
+
+**Windows:** Kurulum yoktur, dosyaya çift tıklayın. Program imzasız olduğu için Windows ilk açılışta uyarı gösterebilir.
+
+**Debian/Ubuntu:**
+
+```bash
+sudo apt install ./kapanma-zamanlayici_1.0.0_amd64.deb
+```
+
+**macOS:** Kod hazırdır ama henüz bir Mac'te denenmedi. Depodaki **Actions > macOS** işi başarılı olursa imzasız bir `.app` üretir.
+
+## Kullanım
+
+1. Süreyi ya da saati seçin.
+2. **Başlat**'a basın.
+3. Vazgeçerseniz **İptal et**'e basın.
+
+| Seçenek | Ne yapar? | Başlangıçta |
+|---|---|---|
+| Uyanık tut | Program açık olduğu sürece uykuyu önler. Kapalıyken uyku yalnızca geri sayım boyunca önlenir. | Açık |
+| Ekran da açık kalsın | Ekranın kapanmasını da önler | Kapalı |
+| Zorla kapat (yalnızca Windows) | Kaydedilmemiş belgeleri beklemez; **kaydedilmemiş işler kaybolur** | Kapalı |
+
+Komut satırı seçenekleri:
+
+| Seçenek | Ne yapar? |
+|---|---|
+| `--test` | Her şeyi çalıştırır ama bilgisayarı kapatmaz |
+| `--light`, `--dark` | Sistem ayarı yerine açık ya da koyu temayı kullanır |
+
+## Bilinmesi gerekenler
+
+- **Uykuda dolan süre:** Bilgisayar uyanınca hemen kapanmaz, 60 saniyelik uyarı baştan başlar.
+- **Pencereyi kapatmak:** Geri sayım sürerken program ne yapılacağını sorar. Windows'ta saatin yanındaki simgede çalışmayı sürdürebilir. Linux ve macOS'ta pencereyi küçültün.
+- **Kaydedilmemiş belgeler:** Windows ve macOS'ta kapanmayı durdurabilir. Linux, uygulamalara sormadan kapanır.
+- **Engellenmeyenler:** Kapağı kapatma, güç düğmesi, elle uyutma ve pilin bitmesi. Pilde çalışan bazı yeni Windows dizüstüleri de yine uyuyabilir.
+
+## Test durumu
+
+Windows sürümü Wine'da (XP kipinde), Linux sürümü sanal bir masaüstünde denendi. Gerçek bilgisayarlarda denediyseniz sonucu [Issues](../../issues) bölümüne yazabilirsiniz.
+
+## Derleme
+
+FLTK kaynağı depoda olduğu için ayrıca indirilmez.
+
+**Linux** (Debian/Ubuntu):
+
+```bash
+sudo apt install g++ cmake pkg-config libdbus-1-dev libx11-dev libxft-dev libxext-dev libxinerama-dev libxcursor-dev libxrender-dev libxfixes-dev
+```
+
+```bash
+cmake -S . -B build && cmake --build build -j4 && ./build/countdown_test
+```
+
+**Windows** (Linux üzerinde çapraz derleme, `g++-mingw-w64-i686` gerekir):
+
+```bash
+cmake -S . -B build-win -DCMAKE_TOOLCHAIN_FILE=packaging/mingw-xp.cmake && cmake --build build-win -j4
+```
+
+```bash
+tests/check_xp_imports.sh build-win/KapanmaZamanlayici.exe
+```
+
+İkinci komut, programın XP'de bulunmayan işlevleri kullanmadığını denetler.
+
+Linux programı, derlendiği sistemden daha eski dağıtımlarda çalışmayabilir. `dist` içindeki sürüm bu yüzden Zig 0.13 ile `x86_64-linux-gnu.2.17` hedefine derlendi. Paketleri `packaging/make_linux.sh` üretir.
+
+## Proje yapısı
+
+| Yol | İçerik |
+|---|---|
+| `src/main.cpp`, `src/draw.h` | Arayüz ve çizim |
+| `src/countdown.h` | Geri sayım mantığı, sistemden bağımsız |
+| `src/platform_*` | Her sistemin kapatma ve uyku işlemleri |
+| `tests/` | Sayaç testleri ve XP uyumluluk denetimi |
+| `packaging/` | Simge, paketleme ve derleme ayarları |
+
+## Üçüncü taraf
+
+Arayüz, [FLTK](https://www.fltk.org) 1.3.8 üzerine kuruludur (LGPL 2, statik bağlama istisnasıyla). Kaynağı ve lisansı `third_party/fltk-1.3.8.tar.gz` içindedir.
