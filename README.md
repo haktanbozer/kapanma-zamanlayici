@@ -29,7 +29,7 @@ Bilgisayarı seçtiğiniz süre sonunda ya da belirli bir saatte kapatan, açık
 sudo apt install ./kapanma-zamanlayici_1.0.0_amd64.deb
 ```
 
-**macOS:** Kod hazırdır ama henüz bir Mac'te denenmedi. Depodaki **Actions > macOS** işi başarılı olursa imzasız bir `.app` üretir.
+**macOS:** Program derleniyor ama henüz gerçek bir Mac'te denenmedi. Intel ve Apple Silicon için ortak, imzasız `.app` dosyası [Actions > macOS](../../actions/workflows/macos.yml) sayfasındaki son başarılı çalışmanın **Artifacts** bölümündedir (indirmek için GitHub hesabı gerekir).
 
 ## Kullanım
 
