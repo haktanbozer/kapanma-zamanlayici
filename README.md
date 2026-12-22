@@ -19,7 +19,7 @@ Bilgisayarı seçtiğiniz süre sonunda ya da belirli bir saatte kapatan, açık
 | Windows XP SP3, Vista, 7, 8, 8.1, 10, 11 | [KapanmaZamanlayici.exe](dist/KapanmaZamanlayici.exe) |
 | Debian, Ubuntu, Mint, Pardus (64 bit) | [kapanma-zamanlayici_1.0.0_amd64.deb](dist/kapanma-zamanlayici_1.0.0_amd64.deb) |
 | Diğer Linux dağıtımları (64 bit, glibc 2.17+) | [kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz](dist/kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz) |
-| macOS 10.13+ | Deneysel, aşağıya bakın |
+| macOS 10.13+ | Aşağıya bakın |
 
 **Windows:** Kurulum yoktur, dosyaya çift tıklayın. Program imzasız olduğu için Windows ilk açılışta uyarı gösterebilir.
 
@@ -29,7 +29,7 @@ Bilgisayarı seçtiğiniz süre sonunda ya da belirli bir saatte kapatan, açık
 sudo apt install ./kapanma-zamanlayici_1.0.0_amd64.deb
 ```
 
-**macOS:** Program derleniyor ama henüz gerçek bir Mac'te denenmedi. Intel ve Apple Silicon için ortak, imzasız `.app` dosyası [Actions > macOS](../../actions/workflows/macos.yml) sayfasındaki son başarılı çalışmanın **Artifacts** bölümündedir (indirmek için GitHub hesabı gerekir).
+**macOS:** Intel ve Apple Silicon için ortak `.app` dosyası [Actions > macOS](../../actions/workflows/macos.yml) sayfasındaki son başarılı çalışmanın **Artifacts** bölümündedir (indirmek için GitHub hesabı gerekir). Program imzasız olduğu için macOS ilk açılışta engeller; **Sistem Ayarları > Gizlilik ve Güvenlik** bölümünden **Yine de Aç**'ı seçin.
 
 ## Kullanım
 
@@ -61,7 +61,16 @@ Komut satırı seçenekleri:
 
 ## Test durumu
 
-Windows sürümü Wine'da (XP kipinde), Linux sürümü sanal bir masaüstünde denendi. Gerçek bilgisayarlarda denediyseniz sonucu [Issues](../../issues) bölümüne yazabilirsiniz.
+Sanal makinelerde, gerçek kapanma dahil denendi:
+
+| Sistem | Arayüz | Uyku engeli | Gerçek kapanma |
+|---|---|---|---|
+| Windows Server 2022 ve 2025 (Windows 10/11 ailesi) | ✓ | ✓ | ✓ (ekran kilitliyken de) |
+| ReactOS 0.4.15 (XP/2003 uyumlu) | ✓ | Sistem desteklemiyor | ✓ |
+| Ubuntu 24.04 | ✓ | ✓ | ✓ |
+| macOS 15 | ✓ | ✓ | ✓ |
+
+Gerçek XP, Vista, 7 ve 8 ile fiziksel bilgisayarlarda henüz denenmedi. Sorun görürseniz [Issues](../../issues) bölümüne yazabilirsiniz.
 
 ## Derleme
 
