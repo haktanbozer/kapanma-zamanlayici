@@ -54,7 +54,9 @@ Komut satırı seçenekleri:
 
 - **Uykuda dolan süre:** Bilgisayar uyanınca hemen kapanmaz, 60 saniyelik uyarı baştan başlar.
 - **Pencereyi kapatmak:** Geri sayım sürerken program ne yapılacağını sorar. Windows'ta saatin yanındaki simgede çalışmayı sürdürebilir. Linux ve macOS'ta pencereyi küçültün.
-- **Kaydedilmemiş belgeler:** Windows ve macOS'ta kapanmayı durdurabilir. Linux, uygulamalara sormadan kapanır.
+- **Kaydedilmemiş belgeler:** Windows'ta program kapatmadan önce açık uygulamalara sorar; biri itiraz ederse bilgisayarı kapatmaz ve hangisi olduğunu gösterir. Kesin kapanması gerekiyorsa işlerinizi kaydedip **Zorla kapat**'ı açın. Linux, uygulamalara sormadan kapanır.
+- **Kilitli ekran:** Windows'ta ekran kilitliyken de kapanır.
+- **Birden çok kullanıcı:** Windows'ta başka bir kullanıcının oturumu açıksa, **Zorla kapat** seçili değilken kapatmaz.
 - **Engellenmeyenler:** Kapağı kapatma, güç düğmesi, elle uyutma ve pilin bitmesi. Pilde çalışan bazı yeni Windows dizüstüleri de yine uyuyabilir.
 
 ## Test durumu

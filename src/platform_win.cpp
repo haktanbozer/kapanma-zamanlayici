@@ -4,8 +4,10 @@
 #include <FL/x.H>
 #include <windows.h>
 #include <shellapi.h>
+#include <wtsapi32.h>
 #include <stdio.h>
 #include <string.h>
+#include <vector>
 
 namespace {
 bool enableShutdownPrivilege() {
@@ -19,6 +21,78 @@ bool enableShutdownPrivilege() {
               GetLastError() == ERROR_SUCCESS;  // ERROR_NOT_ALL_ASSIGNED: yetki yok
     CloseHandle(token);
     return ok;
+}
+
+// Ekran kilitliyse (ya da ekran koruyucu/kullanıcı değiştirme ekranı açıksa) true.
+bool screenLocked() {
+    HDESK d = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+    if (!d) return true;
+    wchar_t name[64] = L"";
+    DWORD size;
+    const bool normal = GetUserObjectInformationW(d, UOI_NAME, name, sizeof name, &size) && !lstrcmpiW(name, L"Default");
+    CloseDesktop(d);
+    return !normal;
+}
+
+bool otherUserLoggedOn() {
+    DWORD own = 0, n = 0;
+    ProcessIdToSessionId(GetCurrentProcessId(), &own);
+    WTS_SESSION_INFOW* list = NULL;
+    if (!WTSEnumerateSessionsW(WTS_CURRENT_SERVER_HANDLE, 0, 1, &list, &n)) return false;
+    bool found = false;
+    for (DWORD i = 0; i < n && !found; i++) {
+        if (list[i].SessionId == own) continue;
+        wchar_t* user = NULL;
+        DWORD bytes = 0;
+        if (WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE, list[i].SessionId, WTSUserName, &user, &bytes)) {
+            found = user && user[0];
+            WTSFreeMemory(user);
+        }
+    }
+    WTSFreeMemory(list);
+    return found;
+}
+
+struct EndQuery {
+    std::vector<HWND> asked;
+    bool refused;
+    std::string who;
+};
+
+BOOL CALLBACK askWindow(HWND w, LPARAM param) {
+    EndQuery& q = *(EndQuery*)param;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(w, &pid);
+    if (pid == GetCurrentProcessId() || IsHungAppWindow(w)) return TRUE;  // donmuş uygulama yanıt veremez
+    DWORD_PTR answer = TRUE;
+    SetLastError(0);
+    const LRESULT sent = SendMessageTimeoutW(w, WM_QUERYENDSESSION, 0, 0, SMTO_NORMAL, 5000, &answer);
+    if (!sent && !IsWindow(w)) return TRUE;
+    // Yanıt gelmemesi genellikle "Kaydedilsin mi?" sorusudur. Yetkimizin yetmediği
+    // pencerelerden yalnızca görünür olanlar engel sayılır.
+    const bool refused = sent ? !answer : GetLastError() != ERROR_ACCESS_DENIED || IsWindowVisible(w);
+    if (sent) q.asked.push_back(w);
+    if (!refused) return TRUE;
+    q.refused = true;
+    wchar_t title[128] = L"";
+    char utf8[400] = "";
+    GetWindowTextW(w, title, 128);
+    WideCharToMultiByte(CP_UTF8, 0, title, -1, utf8, sizeof utf8, NULL, NULL);
+    q.who = utf8;
+    return FALSE;
+}
+
+// Açık uygulamalara oturumun kapanıp kapanamayacağını sorar.
+bool appsAllowShutdown(std::string& who) {
+    EndQuery q;
+    q.refused = false;
+    EnumWindows(askWindow, (LPARAM)&q);
+    if (!q.refused) return true;
+    DWORD_PTR ignored;  // vazgeçildiğini bildir
+    for (size_t i = 0; i < q.asked.size(); i++)
+        SendMessageTimeoutW(q.asked[i], WM_ENDSESSION, FALSE, 0, SMTO_ABORTIFHUNG, 500, &ignored);
+    who = q.who;
+    return false;
 }
 
 const wchar_t* const kTrayClass = L"KapanmaZamanlayiciSimge";
@@ -91,8 +165,26 @@ Ability canShutdown() { return enableShutdownPrivilege() ? Yes : No; }
 bool supportsForce() { return true; }
 
 bool shutdownNow(bool force, std::string& error) {
-    if (enableShutdownPrivilege() &&
-        ExitWindowsEx(EWX_POWEROFF | (force ? EWX_FORCE : EWX_FORCEIFHUNG),
+    if (!enableShutdownPrivilege()) {
+        error = "Bu hesabın bilgisayarı kapatma izni yok.";
+        return false;
+    }
+    if (!force && otherUserLoggedOn()) {
+        error = "Bu bilgisayarda başka bir kullanıcının oturumu açık. İşleri kaybolmasın diye kapatılmadı.";
+        return false;
+    }
+    // Uygulamalara biz sorarız: Windows, ayarına göre itirazı beklemeden kapatabilir.
+    if (!force) {
+        std::string who;
+        if (!appsAllowShutdown(who)) {
+            error = "Kaydedilmemiş iş olabilir, bu yüzden kapatılmadı: " + (who.empty() ? "adsız pencere" : who);
+            return false;
+        }
+        // Ekran kilitliyken Windows zorlamasız isteğe "başarılı" der ama kapatmaz.
+        // İtiraz eden olmadığı için burada zorlamak güvenlidir.
+        force = screenLocked();
+    }
+    if (ExitWindowsEx(EWX_POWEROFF | (force ? EWX_FORCE : EWX_FORCEIFHUNG),
                       SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_MINOR_OTHER | SHTDN_REASON_FLAG_PLANNED))
         return true;
     char buf[64];

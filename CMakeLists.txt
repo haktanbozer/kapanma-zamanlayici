@@ -25,7 +25,7 @@ if(WIN32)
   add_executable(${PROJECT_NAME} WIN32 src/main.cpp src/platform_win.cpp src/xp_compat.cpp packaging/app.rc)
   set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME KapanmaZamanlayici
     LINK_FLAGS "-static -s -Wl,--major-subsystem-version,5,--minor-subsystem-version,1,--dynamicbase,--nxcompat")
-  target_link_libraries(${PROJECT_NAME} fltk advapi32)
+  target_link_libraries(${PROJECT_NAME} fltk advapi32 wtsapi32)
 elseif(APPLE)
   add_executable(${PROJECT_NAME} MACOSX_BUNDLE src/main.cpp src/platform_mac.mm)
   set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME KapanmaZamanlayici
