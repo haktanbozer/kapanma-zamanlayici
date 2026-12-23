@@ -1,0 +1,27 @@
+# v1.2.3 biçiminde bir etiket gönderilince sürüm yayınlar.
+# Windows ve Linux dosyaları dist/ klasöründen alınır, macOS uygulaması burada derlenir.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+      - run: cmake --build build -j4
+      - run: ./build/countdown_test
+      - run: |
+          codesign --force --sign - build/KapanmaZamanlayici.app
+          lipo -info build/KapanmaZamanlayici.app/Contents/MacOS/KapanmaZamanlayici
+          mkdir out && cp dist/* out/
+          ditto -c -k --keepParent build/KapanmaZamanlayici.app out/KapanmaZamanlayici-macos.zip
+          cd out && shasum -a 256 * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: gh release create "$TAG" out/* --verify-tag --title "Kapanma Zamanlayıcı ${TAG#v}" --notes-file packaging/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
