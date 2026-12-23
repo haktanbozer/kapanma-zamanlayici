@@ -14,14 +14,12 @@ Bilgisayarı seçtiğiniz süre sonunda ya da belirli bir saatte kapatan, açık
 
 ## İndirme
 
-Tüm sürümler: [Releases](../../releases)
-
 | Sistem | Dosya |
 |---|---|
-| Windows XP SP3, Vista, 7, 8, 8.1, 10, 11 | [KapanmaZamanlayici.exe](https://github.com/haktanbozer/kapanma-zamanlayici/releases/download/v1.0.0/KapanmaZamanlayici.exe) |
-| Debian, Ubuntu, Mint, Pardus (64 bit) | [kapanma-zamanlayici_1.0.0_amd64.deb](https://github.com/haktanbozer/kapanma-zamanlayici/releases/download/v1.0.0/kapanma-zamanlayici_1.0.0_amd64.deb) |
-| Diğer Linux dağıtımları (64 bit, glibc 2.17+) | [kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz](https://github.com/haktanbozer/kapanma-zamanlayici/releases/download/v1.0.0/kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz) |
-| macOS 10.13+ (Intel ve Apple Silicon) | [KapanmaZamanlayici-macos.zip](https://github.com/haktanbozer/kapanma-zamanlayici/releases/download/v1.0.0/KapanmaZamanlayici-macos.zip) |
+| Windows XP SP3, Vista, 7, 8, 8.1, 10, 11 | [KapanmaZamanlayici.exe](dist/KapanmaZamanlayici.exe) |
+| Debian, Ubuntu, Mint, Pardus (64 bit) | [kapanma-zamanlayici_1.0.0_amd64.deb](dist/kapanma-zamanlayici_1.0.0_amd64.deb) |
+| Diğer Linux dağıtımları (64 bit, glibc 2.17+) | [kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz](dist/kapanma-zamanlayici-1.0.0-linux-x86_64.tar.gz) |
+| macOS 10.13+ | Aşağıya bakın |
 
 **Windows:** Kurulum yoktur, dosyaya çift tıklayın. Program imzasız olduğu için Windows ilk açılışta uyarı gösterebilir.
 
@@ -31,7 +29,7 @@ Tüm sürümler: [Releases](../../releases)
 sudo apt install ./kapanma-zamanlayici_1.0.0_amd64.deb
 ```
 
-**macOS:** Zip dosyasını açıp uygulamayı **Uygulamalar** klasörüne taşıyın. Program imzasız olduğu için macOS ilk açılışta engeller; **Sistem Ayarları > Gizlilik ve Güvenlik** bölümünden **Yine de Aç**'ı seçin.
+**macOS:** Intel ve Apple Silicon için ortak `.app` dosyası [Actions > macOS](../../actions/workflows/macos.yml) sayfasındaki son başarılı çalışmanın **Artifacts** bölümündedir (indirmek için GitHub hesabı gerekir). Program imzasız olduğu için macOS ilk açılışta engeller; **Sistem Ayarları > Gizlilik ve Güvenlik** bölümünden **Yine de Aç**'ı seçin.
 
 ## Kullanım
 

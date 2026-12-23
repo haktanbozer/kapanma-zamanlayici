@@ -1,17 +1,26 @@
-# v1.2.3 biçiminde bir etiket gönderilince sürüm yayınlar.
+# Actions sayfasında "Run workflow" ile elle ya da v1.2.3 biçiminde bir etiketle sürüm yayınlar.
 # Windows ve Linux dosyaları dist/ klasöründen alınır, macOS uygulaması burada derlenir.
 name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Sürüm etiketi
+        required: true
+        default: v1.0.0
 permissions:
   contents: write
 jobs:
   release:
     runs-on: macos-latest
     timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+      - run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Geçersiz etiket: $TAG"; exit 1; }'
       - run: cmake -S . -B build -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
       - run: cmake --build build -j4
       - run: ./build/countdown_test
@@ -21,7 +30,6 @@ jobs:
           mkdir out && cp dist/* out/
           ditto -c -k --keepParent build/KapanmaZamanlayici.app out/KapanmaZamanlayici-macos.zip
           cd out && shasum -a 256 * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - run: gh release create "$TAG" out/* --verify-tag --title "Kapanma Zamanlayıcı ${TAG#v}" --notes-file packaging/release-notes.md
+      - run: gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Kapanma Zamanlayıcı ${TAG#v}" --notes-file packaging/release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
